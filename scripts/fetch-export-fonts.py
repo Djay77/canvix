@@ -11,7 +11,7 @@ import hashlib, os, re, sys, time, urllib.parse, urllib.request
 CATALOG, OUT = sys.argv[1], sys.argv[2]
 UA = "Mozilla/5.0"
 ENTRY = re.compile(r"\{ family: '([^']+)', label: '[^']*', weights: '([^']+)', category: '\w+' \}")
-BLOCK = re.compile(r"/\* ([\w-]+) \*/\s*@font-face\s*\{(.*?)\}", re.S)
+FACE = re.compile(r"@font-face\s*\{(.*?)\}", re.S)
 
 def get(url, tries=4):
     for i in range(tries):
@@ -29,9 +29,8 @@ def faces(family, weights):
     q = urllib.parse.quote_plus(family)
     css = get(f"https://fonts.googleapis.com/css2?family={q}:wght@{';'.join(weights)}&display=swap").decode()
     out = {}
-    for subset, body in BLOCK.findall(css):
-        if subset != "latin":
-            continue
+    # plain UA: css2 returns one @font-face per weight, no subset comments
+    for body in FACE.findall(css):
         w = re.search(r"font-weight:\s*(\d+)", body)
         u = re.search(r"url\((https://[^)]+\.ttf)\)", body)
         if w and u:

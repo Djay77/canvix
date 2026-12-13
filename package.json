@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@prisma/adapter-pg": "^6.16.0",
     "@prisma/client": "^6.16.0",
     "@radix-ui/react-dialog": "^1.1.14",
