@@ -104,6 +104,14 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends dumb-init curl ca-certificates openssl fonts-dejavu-core fonts-liberation \
  && rm -rf /var/lib/apt/lists/*
 
+# Server PNG/JPG export reads fonts through fontconfig. docker/fonts.conf adds
+# the operator site-font directory (/app/site-fonts, same dir as CANVIX_CUSTOM_FONTS)
+# so mounted fonts render in exports without rebuilding the image.
+COPY docker/fonts.conf /etc/canvix/fonts.conf
+RUN mkdir -p /app/site-fonts
+ENV FONTCONFIG_FILE=/etc/canvix/fonts.conf \
+    CANVIX_CUSTOM_FONTS=/app/site-fonts
+
 # Non-root. The app persists everything to Postgres (media included:
 # bytea columns, not files), so /app needs no writable subvolume.
 RUN groupadd --system --gid 1001 canvix \
