@@ -487,6 +487,38 @@ export function buildTools(deps: ToolDeps): ToolDef[] {
     },
   }
 
+  const duplicateDesign: ToolDef = {
+    name: 'duplicate_design',
+    description:
+      'Duplicate one of your designs (same size and pages) into a new editable design owned by your account. Returns the new design id + edit URL. The source design is not modified.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        design_id: { type: 'string', description: 'Design to copy (from search_designs / create_design)' },
+        name: { type: 'string', description: 'Name of the copy (default: "<source name> copy")' },
+      },
+      required: ['design_id'],
+    },
+    handler: async (args) => {
+      const id = asString(args.design_id)
+      // Same scope as get_design: a design outside the caller's account is "not found".
+      const source = await getDesign(id, ownerFilter ?? null)
+      if (!source) return fail(`Design "${id}" was not found.`)
+      const name = asString(args.name, `${source.name} copy`).slice(0, 80)
+      const copy = await db.design.create({
+        data: {
+          name,
+          width: source.width,
+          height: source.height,
+          pages: source.pages as object,
+          source: `duplicate:${source.id}`,
+          ...asOwner,
+        },
+      })
+      return ok({ design_id: copy.id, name, width: copy.width, height: copy.height, duplicatedFrom: source.id, editUrl: editUrl(copy.id, origin) })
+    },
+  }
+
   const generateDesign: ToolDef = {
     name: 'generate_design',
     description:
@@ -1384,6 +1416,7 @@ export function buildTools(deps: ToolDeps): ToolDef[] {
     getDesignTool,
     getDesignContent,
     createDesign,
+    duplicateDesign,
     generateDesign,
     visionGround,
     addText,
