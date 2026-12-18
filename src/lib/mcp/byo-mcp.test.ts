@@ -251,6 +251,26 @@ describe('tool scoping — user rail', () => {
     expect(createdDesigns[0].ownerId).toBe('user_b')
   })
 
+  it('duplicate_design copies the source into a new design owned by the token owner', async () => {
+    const before = JSON.stringify(designRows.find((d) => d.id === 'design_a1'))
+    const { parsed } = await callTool('duplicate_design', { design_id: 'design_a1' }, USER_A)
+    expect(createdDesigns.length).toBe(1)
+    expect(createdDesigns[0].ownerId).toBe('user_a')
+    expect(createdDesigns[0].name).toBe('Alice poster copy')
+    expect(createdDesigns[0].source).toBe('duplicate:design_a1')
+    expect(parsed.duplicatedFrom).toBe('design_a1')
+    // source untouched
+    expect(JSON.stringify(designRows.find((d) => d.id === 'design_a1'))).toBe(before)
+  })
+
+  it('duplicate_design refuses another account design, even an anonymous one', async () => {
+    const { parsed: foreign } = await callTool('duplicate_design', { design_id: 'design_b1' }, USER_A)
+    const { parsed: commons } = await callTool('duplicate_design', { design_id: 'design_free' }, USER_A)
+    expect(foreign._raw).toContain('was not found')
+    expect(commons._raw).toContain('was not found')
+    expect(createdDesigns.length).toBe(0)
+  })
+
   it('create_design stays unattributed on the operator rail (historical)', async () => {
     await callTool('create_design', { name: 'Operator made', width: 800, height: 600 }, OPERATOR_AUTH)
     expect(createdDesigns.length).toBe(1)
