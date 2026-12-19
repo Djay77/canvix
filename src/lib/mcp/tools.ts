@@ -11,6 +11,7 @@ import { FONTS } from '@/lib/editor-utils'
 import { getSiteFonts } from '@/lib/fonts/site-fonts'
 import { isImageFilterId } from '@/lib/image-filters'
 import { exportPageToSVG } from '@/lib/svg-export'
+import { ensureServerTextMeasure } from '@/lib/server-text-measure'
 import { magicAnimatePage, clearPageAnimations } from '@/lib/animations'
 import { hasProvider, getClientForSlot, getClientForSlotForUser, recordUsage, rateLimit } from '@/lib/ai/provider'
 import type { McpAuth } from './server'
@@ -1138,6 +1139,7 @@ export function buildTools(deps: ToolDeps): ToolDef[] {
       if (!design) return fail(`Design "${designId}" was not found.`)
       const pages = parsePages(design)
       if (!pages.length) return fail('This design has no pages yet — add elements first.')
+      await ensureServerTextMeasure()
       const pageArg = args.page
       const indices =
         pageArg === 'all'

@@ -121,7 +121,7 @@ const nextConfig: NextConfig = {
       // file so self-hosted standalone deploys keep it available
       "./node_modules/@prisma/client/runtime/query_compiler_bg.postgresql.raw.wasm",
     ],
-    "/api/mcp": ["./node_modules/sharp/**/*"],
+    "/api/mcp": ["./node_modules/sharp/**/*", "./node_modules/@napi-rs/canvas/**/*", "./node_modules/@napi-rs/canvas-linux-x64-gnu/**/*"],
   },
   // v0.9.4: the traced @prisma/client ships ~90 MB of wasm the patched
   // client provably never loads — in BOTH copies Next traces (the nft one

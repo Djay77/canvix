@@ -182,7 +182,15 @@ function wrapText(text: string, fontFamily: string, fontSize: number, bold: bool
 }
 
 let measureCtx: CanvasRenderingContext2D | null = null
+/** Server-side measure, installed by the MCP export path. The server has no DOM
+ *  canvas; without this, wrapping used a Latin average that ignores the real font
+ *  (Anton text wrapped to 3 lines in the MCP export but 2 in the editor). */
+let serverMeasure: ((text: string, fontFamily: string, fontSize: number, bold: boolean) => number) | null = null
+export function setServerTextMeasure(fn: typeof serverMeasure): void {
+  serverMeasure = fn
+}
 function measureText(text: string, fontFamily: string, fontSize: number, bold: boolean): number {
+  if (serverMeasure) return serverMeasure(text, fontFamily, fontSize, bold)
   try {
     if (!measureCtx) {
       const canvas = document.createElement('canvas')

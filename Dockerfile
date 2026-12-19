@@ -97,9 +97,18 @@ WORKDIR /app
 # only) cannot run — observed on aarch64 (issue #99), where the
 # correct target is linux-arm64-openssl-3.0.x. From the slim
 # image's own bookworm apt — no extra repos.
+# fonts-dejavu-core + fonts-liberation: the server PNG/JPG export (sharp →
+# librsvg → fontconfig) renders with system fonts only. Without any installed
+# font every glyph exports as a tofu box. Poppins etc. fall back to these.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends dumb-init curl ca-certificates openssl \
+ && apt-get install -y --no-install-recommends dumb-init curl ca-certificates openssl fonts-dejavu-core fonts-liberation \
  && rm -rf /var/lib/apt/lists/*
+
+# Server PNG/JPG export reads fonts through fontconfig. docker/fonts.conf adds
+# /app/fonts, an operator-mounted directory of font files (bind mount, no rebuild).
+COPY docker/fonts.conf /etc/canvix/fonts.conf
+RUN mkdir -p /app/fonts
+ENV FONTCONFIG_FILE=/etc/canvix/fonts.conf
 
 # Non-root. The app persists everything to Postgres (media included:
 # bytea columns, not files), so /app needs no writable subvolume.
